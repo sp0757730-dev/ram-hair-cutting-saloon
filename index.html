@@ -924,6 +924,7 @@
                     <li><a href="#pricing">Pricing</a></li>
                     <li><a href="#gallery">Gallery</a></li>
                     <li><a href="#contact">Contact</a></li>
+                    <li><a href="dashboard.html">Owner Dashboard</a></li>
                 </ul>
                 <a href="#contact" class="btn btn-primary" style="display: none;" id="navBookBtn">Book Now</a>
                 <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">☰</button>
@@ -1287,6 +1288,7 @@
                         <li><a href="tel:+919770268419">+91 97702 68419</a></li>
                         <li><a href="#contact">Book Online</a></li>
                         <li><a href="#contact">Get Directions</a></li>
+                        <li><a href="dashboard.html">Owner Dashboard</a></li>
                     </ul>
                 </div>
             </div>
@@ -1331,8 +1333,32 @@
 
         bookingForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            
-            // In a real site you would send this data to a backend or WhatsApp/Email
+
+            const formData = new FormData(bookingForm);
+            const serviceNames = {
+                classic: 'Classic Haircut',
+                beard: 'Beard Trim & Shape',
+                styling: 'Hair Styling',
+                kids: 'Kids Haircut',
+                spa: 'Hair Wash & Spa',
+                premium: 'Premium Package'
+            };
+            const serviceValue = formData.get('service');
+            const bookings = JSON.parse(localStorage.getItem('ram_salon_bookings') || '[]');
+
+            bookings.push({
+                id: Date.now().toString(),
+                name: formData.get('name').trim(),
+                phone: formData.get('phone').trim(),
+                service: serviceNames[serviceValue] || serviceValue,
+                date: formData.get('date') || '',
+                message: formData.get('message').trim(),
+                status: 'pending',
+                amount: 0,
+                createdAt: new Date().toISOString()
+            });
+
+            localStorage.setItem('ram_salon_bookings', JSON.stringify(bookings));
             formSuccess.style.display = 'block';
             bookingForm.reset();
             
